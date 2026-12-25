@@ -21,6 +21,26 @@ public class OfficeClient {
     private static BlockPos chair;
     private static float deskYaw, camYaw, camPitch, viewOffset;
     private static long last;
+    // X is black, O is white; the top-left pixel is the click point
+    private static final String[] CURSOR = {
+            "X...........",
+            "XX..........",
+            "XOX.........",
+            "XOOX........",
+            "XOOOX.......",
+            "XOOOOX......",
+            "XOOOOOX.....",
+            "XOOOOOOX....",
+            "XOOOOOOOX...",
+            "XOOOOOOOOX..",
+            "XOOOOOXXXXX.",
+            "XOOXOOX.....",
+            "XOX.XOOX....",
+            "XX..XOOX....",
+            "X....XOOX...",
+            ".....XOOX...",
+            "......XX...."
+    };
 
     public static void sit(BlockPos pos, float yaw) {
         chair = pos;
@@ -84,6 +104,12 @@ public class OfficeClient {
         double scale = gui.guiHeight() / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
         int x = (int) (gui.guiWidth() / 2.0 + aim.dot(right) / depth * scale);
         int y = (int) (gui.guiHeight() / 2.0 - aim.dot(up) / depth * scale);
-        gui.fill(x - 2, y - 2, x + 2, y + 2, 0xFFFF2020);
+        for (int row = 0; row < CURSOR.length; row++) {
+            for (int col = 0; col < CURSOR[row].length(); col++) {
+                char c = CURSOR[row].charAt(col);
+                if (c == '.') continue;
+                gui.fill(x + col, y + row, x + col + 1, y + row + 1, c == 'X' ? 0xFF000000 : 0xFFFFFFFF);
+            }
+        }
     }
 }
