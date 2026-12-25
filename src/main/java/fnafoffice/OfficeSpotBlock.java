@@ -29,6 +29,11 @@ public class OfficeSpotBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Block.box(2, 0, 2, 14, 1, 14);
     }

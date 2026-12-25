@@ -42,6 +42,34 @@ public class OfficeClient {
             "......XX...."
     };
 
+    private static final String[] HAND = {
+            "....XX.........",
+            "...XOOX........",
+            "...XOOX........",
+            "...XOOX........",
+            "...XOOXXX......",
+            "...XOOXOOXXX...",
+            "...XOOXOOXOOXX.",
+            "XX.XOOXOOXOOXOX",
+            "XOOXOOOOOOOOOOX",
+            "XOOOXOOOOOOOOOX",
+            ".XOOOOOOOOOOOOX",
+            "..XOOOOOOOOOOOX",
+            "..XOOOOOOOOOOX.",
+            "...XOOOOOOOOOX.",
+            "....XOOOOOOOX..",
+            "....XOOOOOOOX..",
+            "....XXXXXXXXX.."
+    };
+
+    private static boolean clickable(Minecraft mc) {
+        if (!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) || mc.level == null) return false;
+        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getKey(mc.level.getBlockState(hit.getBlockPos()).getBlock()).getPath();
+        return name.contains("button") || name.contains("lever") || name.contains("switch")
+                || name.contains("door") || name.contains("monitor");
+    }
+
     public static void sit(BlockPos pos, float yaw) {
         chair = pos;
         deskYaw = camYaw = yaw;
@@ -104,9 +132,12 @@ public class OfficeClient {
         double scale = gui.guiHeight() / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
         int x = (int) (gui.guiWidth() / 2.0 + aim.dot(right) / depth * scale);
         int y = (int) (gui.guiHeight() / 2.0 - aim.dot(up) / depth * scale);
-        for (int row = 0; row < CURSOR.length; row++) {
-            for (int col = 0; col < CURSOR[row].length(); col++) {
-                char c = CURSOR[row].charAt(col);
+        boolean over = clickable(mc);
+        String[] shape = over ? HAND : CURSOR;
+        if (over) x -= 5; // the fingertip is the click point
+        for (int row = 0; row < shape.length; row++) {
+            for (int col = 0; col < shape[row].length(); col++) {
+                char c = shape[row].charAt(col);
                 if (c == '.') continue;
                 gui.fill(x + col, y + row, x + col + 1, y + row + 1, c == 'X' ? 0xFF000000 : 0xFFFFFFFF);
             }
